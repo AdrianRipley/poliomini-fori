@@ -1,0 +1,20 @@
+# Continuous integration: build the enumerators and check small cases against reference counts.
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -O2 -std=c++17 -pthread righe_parte.cpp -o righe_parte
+      - run: g++ -O2 -std=c++17 -pthread righe_sim.cpp -o righe_sim
+      - run: |
+          for p in ./righe_parte ./righe_sim; do
+            python3 -B test/verifica.py $p test/h1.jsonl
+            python3 -B test/verifica.py $p test/h2.jsonl
+          done

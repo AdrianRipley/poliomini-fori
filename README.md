@@ -6,11 +6,15 @@ Exhaustive search, distributed over GitHub Actions, for pairs of regular polyomi
 
 Output, one JSON line per area: `hollow` is the number of fixed polyominoes with H holes, and `pairs` is the number of hole-free regular connected partners found, counted over orientations.
 
+The programs are meant to be run on your own hardware, for example
+
 ```sh
-gh workflow run enumera -f fori=3 -f area=28 -f parti=40
-gh run download RUN_ID -D parts28
-python3 -B somma.py parts28 40
+g++ -O3 -march=native -std=c++17 -pthread righe_sim.cpp -o righe_sim
+RIGHE_PARTE=0/40 ./righe_sim 3 28 28 "$(nproc)" > part-0.jsonl
+python3 -B somma.py DIRECTORY_WITH_ONE_SUBDIRECTORY_PER_PART 40
 ```
+
+GitHub Actions only builds the programs and checks small cases against reference counts (`test/`), including the sum of parts.
 
 Partial sums were checked locally against complete runs (H=1 N=12, H=2 N=20, H=3 N=23, with 3 and 7 parts).
 
