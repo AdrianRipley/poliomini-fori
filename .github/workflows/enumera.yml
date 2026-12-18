@@ -15,6 +15,9 @@ on:
       parti:
         description: "Number of parts k (at most 256)"
         default: "40"
+      programma:
+        description: "Source file, righe_parte.cpp or righe_sim.cpp"
+        default: "righe_sim.cpp"
 permissions:
   contents: read
 jobs:
@@ -37,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build
-        run: g++ -O3 -march=native -std=c++17 -pthread righe_parte.cpp -o righe
+        run: g++ -O3 -march=native -std=c++17 -pthread "${{ inputs.programma }}" -o righe
       - name: Run
         env:
           RIGHE_PARTE: ${{ matrix.i }}/${{ inputs.parti }}
@@ -45,7 +48,7 @@ jobs:
           nproc
           /usr/bin/time -v -o tempo.txt ./righe "${{ inputs.fori }}" "${{ inputs.area }}" "${{ inputs.area }}" "$(nproc)" > parte.jsonl 2> coppie.err
           cat parte.jsonl
-          sha256sum righe_parte.cpp parte.jsonl coppie.err tempo.txt > SHA256SUMS
+          sha256sum "${{ inputs.programma }}" parte.jsonl coppie.err tempo.txt > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: parte-${{ inputs.fori }}-${{ inputs.area }}-${{ matrix.i }}
