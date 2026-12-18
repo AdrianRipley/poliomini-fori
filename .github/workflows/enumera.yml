@@ -15,6 +15,12 @@ on:
       parti:
         description: "Number of parts k (at most 256)"
         default: "40"
+      da:
+        description: "First part index of this run"
+        default: "0"
+      quante:
+        description: "Parts in this run (0 means all k, at most 256)"
+        default: "0"
       programma:
         description: "Source file, righe_parte.cpp or righe_sim.cpp"
         default: "righe_sim.cpp"
@@ -27,7 +33,7 @@ jobs:
       indici: ${{ steps.m.outputs.indici }}
     steps:
       - id: m
-        run: echo "indici=$(python3 -c 'import json,sys;print(json.dumps(list(range(int(sys.argv[1])))))' '${{ inputs.parti }}')" >> "$GITHUB_OUTPUT"
+        run: echo "indici=$(python3 -c 'import json,sys;k,a,q=map(int,sys.argv[1:]);q=q or k;assert 0<q<=256 and a+q<=k;print(json.dumps(list(range(a,a+q))))' '${{ inputs.parti }}' '${{ inputs.da }}' '${{ inputs.quante }}')" >> "$GITHUB_OUTPUT"
   parte:
     needs: piano
     runs-on: ubuntu-24.04
